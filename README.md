@@ -45,6 +45,8 @@ Permitir que cualquier persona obtenga una rutina de entrenamiento adaptada a su
 - Guardado local del perfil y de un borrador, para no perder los datos al recargar.
 - Pantalla "Tu rutina" que muestra el perfil guardado.
 - Catálogo de 61 ejercicios en español, inglés e italiano, con filtros por grupo muscular, lugar de entrenamiento y nivel.
+- Generador de rutinas v1: reparte los días elegidos en una división de entrenamiento (cuerpo completo, empuje/tirón/piernas, tren superior/inferior) y elige ejercicios según lugar, nivel y objetivo.
+- Pruebas automáticas del algoritmo: `node --test src/lib/routine.test.js` (desde `client`).
 
 ## Documentación
 El diseño (paleta, wireframes, arquitectura, endpoints y modelo de datos) está en [`docs/diseno.md`](docs/diseno.md).
@@ -61,7 +63,8 @@ El diseño (paleta, wireframes, arquitectura, endpoints y modelo de datos) está
 - [x] Sem 3: maquetado base (layout responsive, navegación, tema oscuro/claro)
 - [x] Sem 4: formulario de usuario con validaciones
 - [x] Sem 5: base de ejercicios
-- [ ] Sem 6: algoritmo de rutinas v1
+- [x] Sem 6: algoritmo de rutinas v1
+- [ ] Sem 7: algoritmo v2 (series, repeticiones, RIR y nivel)
 
 ## Seguimiento
 El avance semanal se registra en Trello: https://trello.com/b/HhoyGoAQ/proyecto-final
