@@ -37,6 +37,13 @@ Permitir que cualquier persona obtenga una rutina de entrenamiento adaptada a su
 - Base de datos: SQLite
 - Extras: PWA, Chart.js, Netlify y Render para el deploy
 
+## Funcionalidades actuales
+- Layout responsive (barra lateral en escritorio, barra inferior en celular) con tema oscuro y claro.
+- Formulario de perfil en 3 pasos (datos, objetivo y disponibilidad) con barra de progreso.
+- Validaciones con mensajes de error claros y accesibles (teclado y lectores de pantalla).
+- Guardado local del perfil y de un borrador, para no perder los datos al recargar.
+- Pantalla "Tu rutina" que muestra el perfil guardado.
+
 ## Documentación
 El diseño (paleta, wireframes, arquitectura, endpoints y modelo de datos) está en [`docs/diseno.md`](docs/diseno.md).
 
@@ -50,7 +57,8 @@ El diseño (paleta, wireframes, arquitectura, endpoints y modelo de datos) está
 - [x] Sem 1: setup, repositorio y requisitos
 - [x] Sem 2: diseño, arquitectura y modelo de datos
 - [x] Sem 3: maquetado base (layout responsive, navegación, tema oscuro/claro)
-- [ ] Sem 4: formulario de usuario con validaciones
+- [x] Sem 4: formulario de usuario con validaciones
+- [ ] Sem 5: base de ejercicios
 
 ## Seguimiento
 El avance semanal se registra en Trello: https://trello.com/b/HhoyGoAQ/proyecto-final
