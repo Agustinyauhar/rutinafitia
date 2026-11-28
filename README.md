@@ -44,6 +44,7 @@ Permitir que cualquier persona obtenga una rutina de entrenamiento adaptada a su
 - Validaciones con mensajes de error claros y accesibles (teclado y lectores de pantalla).
 - Guardado local del perfil y de un borrador, para no perder los datos al recargar.
 - Pantalla "Tu rutina" que muestra el perfil guardado.
+- Catálogo de 61 ejercicios en español, inglés e italiano, con filtros por grupo muscular, lugar de entrenamiento y nivel.
 
 ## Documentación
 El diseño (paleta, wireframes, arquitectura, endpoints y modelo de datos) está en [`docs/diseno.md`](docs/diseno.md).
@@ -59,7 +60,8 @@ El diseño (paleta, wireframes, arquitectura, endpoints y modelo de datos) está
 - [x] Sem 2: diseño, arquitectura y modelo de datos
 - [x] Sem 3: maquetado base (layout responsive, navegación, tema oscuro/claro)
 - [x] Sem 4: formulario de usuario con validaciones
-- [ ] Sem 5: base de ejercicios
+- [x] Sem 5: base de ejercicios
+- [ ] Sem 6: algoritmo de rutinas v1
 
 ## Seguimiento
 El avance semanal se registra en Trello: https://trello.com/b/HhoyGoAQ/proyecto-final
