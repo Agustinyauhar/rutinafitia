@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Placeholder from './components/Placeholder'
 import CrearRutina from './pages/CrearRutina'
+import Ejercicios from './pages/Ejercicios'
 import Home from './pages/Home'
 import Rutina from './pages/Rutina'
 
@@ -12,6 +13,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="crear" element={<CrearRutina />} />
         <Route path="rutina" element={<Rutina />} />
+        <Route path="ejercicios" element={<Ejercicios />} />
         <Route
           path="progreso"
           element={

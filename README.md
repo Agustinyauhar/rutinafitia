@@ -21,6 +21,7 @@ Permitir que cualquier persona obtenga una rutina de entrenamiento adaptada a su
 - **RF9:** el usuario puede compartir su rutina mediante un enlace.
 - **RF10:** la aplicación está disponible en español, inglés e italiano.
 - **RF11:** el usuario puede instalar la app (PWA) y recibir recordatorios de entrenamiento.
+- **RF12:** el sistema calcula y muestra el IMC del usuario, con una aclaración sobre sus límites (no se clasifica en menores de 18 años).
 
 ### Requisitos no funcionales
 - **RNF1 Usabilidad:** interfaz clara, que se entienda sin instrucciones.
