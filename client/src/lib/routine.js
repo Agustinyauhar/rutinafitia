@@ -1,7 +1,8 @@
-// Generador de rutinas v1 (Sem 6).
+// Generador de rutinas v2 (Sem 7).
 // Reparte los días elegidos en una división de entrenamiento y elige ejercicios
 // de la base según lugar, nivel y objetivo. La prescripción (series, repeticiones,
-// RIR y descanso) es fija en esta versión: la Sem 7 la reemplaza por reglas.
+// RIR y descanso) sale de reglas según el objetivo principal y el nivel, y el
+// deporte que practica la persona adelanta los músculos que más le sirven.
 
 import { EXERCISES, LEVEL_RANK, getExercises } from '../data/exercises.js'
 import { DAYS } from './profile.js'
@@ -30,6 +31,45 @@ const FALLBACK = {
 
 // Ejercicios que se miden en segundos y no en repeticiones
 const TIMED = new Set(['plancha', 'plancha-lateral', 'superman'])
+
+// Músculos que más trabajan en cada deporte: se adelantan en la sesión
+const SPORT_FOCUS = {
+  futbol: new Set(['cuadriceps', 'isquios', 'gemelos']),
+  running: new Set(['gemelos', 'gluteos', 'isquios', 'core']),
+  ciclismo: new Set(['cuadriceps', 'gluteos', 'core']),
+  natacion: new Set(['espalda', 'hombros', 'core']),
+  tenis: new Set(['hombros', 'core', 'espalda']),
+  basquet: new Set(['cuadriceps', 'gemelos', 'hombros']),
+}
+
+// Prescripción base por objetivo principal.
+// comp = ejercicio compuesto, iso = aislamiento.
+// RIR = repeticiones que quedan "en reserva" al terminar la serie.
+const RULES = {
+  fuerza: {
+    comp: { sets: 4, reps: '4-6', rir: 2, restSeconds: 180 },
+    iso: { sets: 3, reps: '8-10', rir: 2, restSeconds: 90 },
+  },
+  musculo: {
+    comp: { sets: 4, reps: '8-10', rir: 2, restSeconds: 120 },
+    iso: { sets: 3, reps: '10-15', rir: 1, restSeconds: 75 },
+  },
+  grasa: {
+    comp: { sets: 3, reps: '10-12', rir: 2, restSeconds: 75 },
+    iso: { sets: 3, reps: '12-15', rir: 2, restSeconds: 45 },
+  },
+  resistencia: {
+    comp: { sets: 3, reps: '15-20', rir: 3, restSeconds: 45 },
+    iso: { sets: 3, reps: '15-20', rir: 3, restSeconds: 30 },
+  },
+  salud: {
+    comp: { sets: 3, reps: '8-12', rir: 3, restSeconds: 75 },
+    iso: { sets: 2, reps: '10-12', rir: 3, restSeconds: 60 },
+  },
+}
+
+// Segundos de los ejercicios por tiempo según el nivel
+const TIMED_SECONDS = { principiante: 20, intermedio: 30, avanzado: 45 }
 
 // Cada día es una lista de "huecos" [músculo, tipo] en orden de prioridad.
 // Tipo: 'compuesto', 'aislamiento' o 'any' (lo define el objetivo).
@@ -191,6 +231,19 @@ function chooseSplit({ dias, nivel, objetivos }) {
   }
 }
 
+// El deporte adelanta los huecos de los músculos que más usa.
+// El primer hueco (el ejercicio principal del día) no se mueve y el orden
+// entre huecos del mismo tipo se mantiene.
+export function prioritizeSlots(slots, deporte) {
+  const focus = SPORT_FOCUS[deporte]
+  if (!focus) return slots
+
+  const [first, ...rest] = slots
+  const hits = rest.filter(([muscle]) => focus.has(muscle))
+  const others = rest.filter(([muscle]) => !focus.has(muscle))
+  return [first, ...hits, ...others]
+}
+
 // Busca el mejor ejercicio para un hueco: el menos usado en la semana,
 // del nivel más alto permitido y, a igualdad, el primero de la base
 function pickExercise([muscle, kind], { profile, wantsCompound, usage, usedToday }) {
@@ -222,12 +275,35 @@ function pickExercise([muscle, kind], { profile, wantsCompound, usage, usedToday
   return null
 }
 
-// v1: prescripción fija. La Sem 7 la reemplaza por reglas según objetivo y nivel.
-function prescribe(exercise) {
+// v2: prescripción por reglas. Usa el primer objetivo elegido como principal.
+// - Principiante: una serie menos (mínimo 2) y un RIR más (más margen).
+// - Avanzado: una serie más en compuestos (máximo 5) y un RIR menos.
+export function prescribe(exercise, profile) {
+  const level = profile.nivel
+  const goal = profile.objetivos?.[0]
+  const rules = RULES[goal] ?? RULES.salud
+
   if (TIMED.has(exercise.id)) {
-    return { sets: 3, reps: '30 s', rir: null, restSeconds: 45 }
+    return {
+      sets: level === 'principiante' ? 2 : 3,
+      reps: `${TIMED_SECONDS[level] ?? 30} s`,
+      rir: null,
+      restSeconds: goal === 'resistencia' ? 30 : 45,
+    }
   }
-  return { sets: 3, reps: '10', rir: null, restSeconds: 60 }
+
+  const isCompound = exercise.type === 'compuesto'
+  let { sets, reps, rir, restSeconds } = isCompound ? rules.comp : rules.iso
+
+  if (level === 'principiante') {
+    sets = Math.max(2, sets - 1)
+    rir = Math.min(4, rir + 1)
+  } else if (level === 'avanzado') {
+    if (isCompound) sets = Math.min(5, sets + 1)
+    rir = Math.max(0, rir - 1)
+  }
+
+  return { sets, reps, rir, restSeconds }
 }
 
 export const exerciseById = (id) =>
@@ -248,10 +324,11 @@ export function generateRoutine(profile) {
 
   const days = split.map((templateKey, index) => {
     const template = TEMPLATES[templateKey]
+    const slots = prioritizeSlots(template.slots, profile.deporte)
     const usedToday = new Set()
     const exercises = []
 
-    for (const slot of template.slots) {
+    for (const slot of slots) {
       if (exercises.length === perSession) break
 
       const exercise = pickExercise(slot, {
@@ -267,7 +344,7 @@ export function generateRoutine(profile) {
       exercises.push({
         exerciseId: exercise.id,
         position: exercises.length + 1,
-        ...prescribe(exercise),
+        ...prescribe(exercise, profile),
       })
     }
 
