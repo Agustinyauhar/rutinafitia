@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Pencil } from 'lucide-react'
+import ExerciseImage from '../components/ExerciseImage'
 import { EQUIPMENT, MUSCLES, exerciseName } from '../data/exercises'
+import { calcularIMC } from '../lib/imc'
 import {
   DAYS,
   GOALS,
@@ -22,6 +24,14 @@ const DAY_NAMES = {
   vie: 'Viernes',
   sab: 'Sábado',
   dom: 'Domingo',
+}
+
+// 45 -> "45 s", 120 -> "2 min", 75 -> "1 min 15 s"
+function formatRest(seconds) {
+  if (seconds < 60) return `${seconds} s`
+  const minutes = Math.floor(seconds / 60)
+  const rest = seconds % 60
+  return rest === 0 ? `${minutes} min` : `${minutes} min ${rest} s`
 }
 
 function Message({ text, action }) {
@@ -62,6 +72,8 @@ export default function Rutina() {
     )
   }
 
+  const imc = calcularIMC(profile)
+
   const rows = [
     ['Peso', `${profile.peso} kg`],
     ['Altura', `${profile.altura} cm`],
@@ -96,16 +108,25 @@ export default function Rutina() {
             <ol className="mt-4 divide-y divide-border">
               {day.exercises.map((item) => {
                 const exercise = exerciseById(item.exerciseId)
+                const name = exerciseName(exercise)
                 return (
                   <li
                     key={item.exerciseId}
-                    className="flex items-start justify-between gap-4 py-3"
+                    className="flex items-start gap-4 py-3"
                   >
-                    <div>
-                      <p className="font-medium">{exerciseName(exercise)}</p>
+                    <ExerciseImage
+                      media={exercise.media}
+                      alt={`Demostración: ${name}`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{name}</p>
                       <p className="mt-0.5 text-sm text-muted">
                         {labelOf(MUSCLES, exercise.muscle)} ·{' '}
                         {labelOf(EQUIPMENT, exercise.equipment)}
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        Descanso {formatRest(item.restSeconds)}
+                        {item.rir != null ? ` · RIR ${item.rir}` : ''}
                       </p>
                     </div>
                     <p className="shrink-0 text-sm font-medium">
@@ -118,6 +139,22 @@ export default function Rutina() {
           </article>
         ))}
       </div>
+
+      <section
+        aria-labelledby="imc-title"
+        className="mt-8 rounded-card border border-border bg-surface p-5"
+      >
+        <h2 id="imc-title" className="font-semibold">
+          Tu IMC
+        </h2>
+        <p className="mt-2 flex items-baseline gap-3">
+          <span className="text-3xl font-bold text-primary">
+            {imc.valor.toFixed(1)}
+          </span>
+          {imc.etiqueta && <span className="font-medium">{imc.etiqueta}</span>}
+        </p>
+        <p className="mt-2 text-sm text-muted">{imc.aviso}</p>
+      </section>
 
       <details className="mt-8 rounded-card border border-border bg-surface p-5">
         <summary className="cursor-pointer font-semibold">Ver mi perfil</summary>

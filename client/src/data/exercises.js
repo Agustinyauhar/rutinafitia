@@ -1,6 +1,9 @@
 // Base de ejercicios de RutinaFit (Sem 5).
 // Mismo esquema que la tabla `exercises` de docs/diseno.md, para poder pasarla
-// a SQLite más adelante. `media` queda en null hasta la Sem 8 (imágenes o gifs).
+// a SQLite más adelante. `media` trae las dos fotos del ejercicio (ver media.js)
+// o null si todavía no tiene imagen.
+
+import { mediaFor } from "./media.js";
 
 export const MUSCLES = [
   { value: "pecho", label: "Pecho" },
@@ -42,7 +45,7 @@ const ex = (id, muscle, equipment, level, type, es, en, it) => ({
   level,
   type,
   name: { es, en, it },
-  media: null,
+  media: mediaFor(id),
 });
 
 export const EXERCISES = [
