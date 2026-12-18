@@ -1,6 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Pencil } from 'lucide-react'
+import { Pencil, RefreshCw } from 'lucide-react'
 import ExerciseImage from '../components/ExerciseImage'
 import { EQUIPMENT, MUSCLES, exerciseName } from '../data/exercises'
 import { calcularIMC } from '../lib/imc'
@@ -15,6 +15,8 @@ import {
   validateAll,
 } from '../lib/profile'
 import { exerciseById, generateRoutine } from '../lib/routine'
+import { swapExercise } from '../lib/swap'
+import { warmupFor, warmupName } from '../lib/warmup'
 
 const DAY_NAMES = {
   lun: 'Lunes',
@@ -54,10 +56,17 @@ export default function Rutina() {
   const profile = useMemo(() => state?.profile ?? loadProfile(), [state])
   const isValid =
     profile !== null && Object.keys(validateAll(profile)).length === 0
-  const routine = useMemo(
+  const generated = useMemo(
     () => (isValid ? generateRoutine(profile) : null),
     [isValid, profile],
   )
+
+  // Rutina con cambios hechos por la persona. Si se vuelve a generar la rutina
+  // (otro perfil), los cambios viejos dejan de valer.
+  const [edited, setEdited] = useState({ source: null, routine: null })
+  const [notice, setNotice] = useState('')
+  const hasChanges = generated !== null && edited.source === generated
+  const routine = hasChanges ? edited.routine : generated
 
   if (!profile) {
     return <Message text="Todavía no creaste tu rutina." action="Crear mi rutina" />
@@ -70,6 +79,30 @@ export default function Rutina() {
         action="Completar mis datos"
       />
     )
+  }
+
+  const findItem = (rt, dayIndex, position) =>
+    rt.days[dayIndex].exercises.find((item) => item.position === position)
+
+  function handleSwap(dayIndex, position) {
+    const before = exerciseById(findItem(routine, dayIndex, position).exerciseId)
+    const next = swapExercise(routine, profile, dayIndex, position)
+
+    if (next === routine) {
+      setNotice(
+        `No hay otro ejercicio disponible para reemplazar ${exerciseName(before)} con tu nivel y lugar de entrenamiento.`,
+      )
+      return
+    }
+
+    const after = exerciseById(findItem(next, dayIndex, position).exerciseId)
+    setEdited({ source: generated, routine: next })
+    setNotice(`Cambiaste ${exerciseName(before)} por ${exerciseName(after)}.`)
+  }
+
+  function handleRestore() {
+    setEdited({ source: null, routine: null })
+    setNotice('Volviste a la rutina original.')
   }
 
   const imc = calcularIMC(profile)
@@ -94,8 +127,23 @@ export default function Rutina() {
         sesión · {labelOf(PLACES, profile.lugar)}
       </p>
 
-      <div className="mt-8 space-y-6">
-        {routine.days.map((day) => (
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <p role="status" className="text-sm text-primary">
+          {notice}
+        </p>
+        {hasChanges && (
+          <button
+            type="button"
+            onClick={handleRestore}
+            className="rounded-btn border border-border px-3 py-1.5 text-sm font-medium text-muted transition-colors hover:text-fg"
+          >
+            Volver a la rutina original
+          </button>
+        )}
+      </div>
+
+      <div className="mt-6 space-y-6">
+        {routine.days.map((day, dayIndex) => (
           <article
             key={day.dia}
             className="rounded-card border border-border bg-surface p-5 md:p-6"
@@ -104,6 +152,20 @@ export default function Rutina() {
               <span className="text-primary">{DAY_NAMES[day.dia]}</span> ·{' '}
               {day.title}
             </h2>
+
+            <details className="mt-4 rounded-btn border border-border px-4 py-3">
+              <summary className="cursor-pointer text-sm font-semibold">
+                Calentamiento · unos 10 minutos
+              </summary>
+              <ul className="mt-3 space-y-1.5 text-sm">
+                {warmupFor(day).map((item) => (
+                  <li key={item.id} className="flex justify-between gap-4">
+                    <span>{warmupName(item)}</span>
+                    <span className="shrink-0 text-muted">{item.reps}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
 
             <ol className="mt-4 divide-y divide-border">
               {day.exercises.map((item) => {
@@ -129,9 +191,20 @@ export default function Rutina() {
                         {item.rir != null ? ` · RIR ${item.rir}` : ''}
                       </p>
                     </div>
-                    <p className="shrink-0 text-sm font-medium">
-                      {item.sets} × {item.reps}
-                    </p>
+                    <div className="flex shrink-0 flex-col items-end gap-2">
+                      <p className="text-sm font-medium">
+                        {item.sets} × {item.reps}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleSwap(dayIndex, item.position)}
+                        aria-label={`Cambiar ${name} por otro ejercicio`}
+                        className="inline-flex items-center gap-1.5 rounded-btn border border-border px-2.5 py-1.5 text-xs font-medium text-muted transition-colors hover:text-fg"
+                      >
+                        <RefreshCw size={14} aria-hidden="true" />
+                        Cambiar
+                      </button>
+                    </div>
                   </li>
                 )
               })}

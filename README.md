@@ -50,7 +50,9 @@ Permitir que cualquier persona obtenga una rutina de entrenamiento adaptada a su
 - El deporte que practica la persona adelanta los músculos que más usa dentro de cada sesión.
 - Cálculo del IMC con categorías de la OMS para adultos y aviso de límites (en menores de 18 años no se clasifica).
 - Imágenes de los ejercicios (54 de 61) que se alternan entre el inicio y el final del movimiento.
-- Pruebas automáticas (27): `node --test "src/lib/*.test.js"` (desde `client`).
+- Cambiar un ejercicio por otro del mismo músculo, lugar y nivel, sin repetir los del día, con botón para volver a la rutina original (RF5).
+- Calentamiento por día de entrenamiento según los músculos trabajados (RF6).
+- Pruebas automáticas (37): `node --test "src/lib/*.test.js"` (desde `client`).
 
 ## Documentación
 El diseño (paleta, wireframes, arquitectura, endpoints y modelo de datos) está en [`docs/diseno.md`](docs/diseno.md).
@@ -72,6 +74,7 @@ Las imágenes de los ejercicios ya vienen en el repositorio. Para volver a bajar
 - [x] Sem 6: algoritmo de rutinas v1
 - [x] Sem 7: algoritmo v2 (series, repeticiones, RIR y nivel)
 - [x] Sem 8: IMC e imágenes de ejercicios
+- [x] Sem 9: regenerar ejercicio y calentamiento
 
 ## Seguimiento
 El avance semanal se registra en Trello: https://trello.com/b/HhoyGoAQ/proyecto-final
